@@ -1,0 +1,34 @@
+# Core agent framework
+langgraph>=0.2,<2.0          # StateGraph orchestrator + MemorySaver checkpointer (conversation memory)
+langgraph-checkpoint-sqlite>=3.0  # Durable local LangGraph conversation memory
+langchain-core>=0.3          # Tool/@tool decorator, message types (HumanMessage/AIMessage), used across src/
+langchain-groq>=0.2          # ChatGroq chat model - only imported lazily when GROQ_API_KEY is set
+tavily-python>=0.5           # Optional live web search when TAVILY_API_KEY is configured
+langchain-text-splitters>=0.3 # LangChain document chunking
+langchain-huggingface>=0.1   # Free local Hugging Face embeddings
+sentence-transformers>=3.0   # Local all-MiniLM-L6-v2 embedding model
+langchain-chroma>=0.2        # Persistent local Chroma vector store
+chromadb>=0.5                # Free embedded vector database
+langchain-community>=0.3     # BM25 retriever integration
+rank-bm25>=0.2               # Lightweight LangChain fallback retriever
+
+# Loads .env for local runs; harmless no-op if .env absent
+python-dotenv
+
+# Only needed for the FastAPI layer (src/api.py)
+fastapi
+uvicorn
+pydantic
+
+# Only needed to run tests
+pytest
+
+# The notebook is pre-run and can be viewed on GitHub. Install `jupyter`
+# separately only if you want to execute it locally.
+
+# NOT required to run the project - these are documented future upgrade
+# paths only (see docs/design_decisions.md):
+# langgraph-checkpoint-postgres / langgraph-checkpoint-sqlite  # durable checkpointer instead of in-memory
+# chromadb / faiss-cpu + langchain's vectorstore/embeddings interfaces  # real embedding-based retrieval
+# tavily-python + langchain-community's TavilySearchResults tool        # real (non-mocked) web search
+# langsmith                                                            # tracing, enabled via LANGCHAIN_TRACING_V2

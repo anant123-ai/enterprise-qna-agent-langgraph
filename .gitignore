@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.langgraph_api/
+data/chroma_db/
+data/chroma_probe/
+data/conversation_memory.sqlite*
+data/chroma_db/
