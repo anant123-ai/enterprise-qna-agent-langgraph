@@ -65,7 +65,7 @@ dikhao aur business context batao`. Run the opt-in check with
 uvicorn src.api:app --reload
 ```
 
-```json
+```http
 POST /query
 {"query": "ZenoChips revenue in North", "session_id": "demo-user"}
 ```
@@ -77,6 +77,27 @@ latency, provider-reported token usage, model-call detail, and fallback status.
 The same privacy-safe aggregate data is retained locally in
 `data/request_metrics.sqlite`. See [docs/cost_latency_analysis.md](docs/cost_latency_analysis.md)
 for the record format and analysis query.
+
+The Groq path has been live-validated with a mixed Hindi-English lookup for
+ZenoChips in North: both extraction and answer synthesis completed without a
+fallback, returning grounded structured data and internal-report context.
+
+## Live validation example
+
+The following request was executed against the running API using the configured
+Groq models:
+
+```http
+POST /query
+{"query":"North mein ZenoChips ka revenue dikhao aur business context batao","session_id":"live-demo"}
+```
+
+It returned the ZenoChips/North revenue table for 2023-Q4 through 2025-Q1,
+grounded Hindi-English business context from an internal report, and no model
+fallback. The measured request latency was **5,580.20 ms**; total model usage
+was **1,077 tokens** across entity extraction and answer synthesis. The full
+request, response, sources, and per-model metrics are recorded in
+[docs/cost_latency_analysis.md](docs/cost_latency_analysis.md#full-request-and-response).
 
 ## Project structure
 

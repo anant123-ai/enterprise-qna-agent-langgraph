@@ -18,7 +18,7 @@ Reports are Markdown files with simple metadata. They are loaded as LangChain do
 
 ## Model usage
 
-Groq is optional. When configured, the smaller model assists with entity extraction and the larger model can compose the final response from retrieved evidence. Deterministic extraction and templated output keep the application usable offline and make automated tests repeatable.
+Groq is the selected provider for the normal configured request path. The smaller model assists with entity extraction and the larger model composes the final response from retrieved evidence. Deterministic extraction and templated output provide resilience when the provider is unavailable and keep automated tests repeatable.
 
 ## Source priority
 
@@ -26,7 +26,8 @@ Internal structured data and reports take priority over internet search. The web
 
 ## Known limits
 
-- Memory is in-process; it does not survive a restart.
+- Conversation memory persists across local process restarts through the SQLite
+  checkpointer, but it is not a shared backend for multi-replica deployments.
 - Multilingual extraction benefits from the configured LLM; offline matching is English-focused.
 - The product hierarchy is intentionally small and does not yet support SKU-to-brand rollups.
 - The document corpus is a compact prototype corpus, not an enterprise-scale vector index.
