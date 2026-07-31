@@ -108,12 +108,16 @@ data/
   generate_structured_data.py   reproducible data generator
 src/
   graph.py                      LangGraph supervisor and routing
+  state.py                      graph state and conversation history fields
   tools.py                      LangChain interfaces for the specialists
   agents/                       structured, RAG, search, and calculation logic
   api.py                        FastAPI wrapper
-docs/                           architecture, decisions, trade-offs, coverage
+  config.py                     environment-backed service configuration
+  llm_client.py                 Groq extraction and answer-synthesis client
+  telemetry.py                  per-request token and latency measurement
+docs/                           architecture, decisions, coverage, and telemetry evidence
 notebook/demo_queries.ipynb     pre-run example questions and answers
-tests/                          offline regression tests
+tests/                          offline regression tests and opt-in live LLM checks
 ```
 
 ## Submission notes
