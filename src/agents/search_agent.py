@@ -13,6 +13,8 @@ access or credentials.
 """
 import os
 
+from src import config
+
 
 def _mock_search(query):
     return [
@@ -32,7 +34,9 @@ def _mock_search(query):
 
 
 def search(query, top_k=3):
-    api_key = os.getenv("TAVILY_API_KEY")
+    # Read configuration centrally so direct tool execution and graph-driven
+    # execution both load the ignored local `.env` consistently.
+    api_key = os.getenv("TAVILY_API_KEY") or config.TAVILY_API_KEY
     if not api_key:
         return _mock_search(query)[:top_k]
 

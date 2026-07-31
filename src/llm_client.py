@@ -1,10 +1,12 @@
 """Small LangChain Groq client with safe `None`-on-failure behavior."""
 import json
 import logging
+import time
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from src import config
+from src import telemetry
 
 logger = logging.getLogger(__name__)
 
@@ -41,16 +43,20 @@ def complete(system_prompt, user_prompt, model=None, temperature=0.0, max_tokens
     """Free-text completion via ChatGroq. Returns the response string, or
     None on any failure (see module docstring)."""
     if not config.LLM_ENABLED:
+        telemetry.record_llm_call(config.GROQ_MODEL_LARGE, "answer_synthesis", 0, fallback=True)
         return None
 
     model = model or config.GROQ_MODEL_LARGE
+    started = time.perf_counter()
     try:
         chat = _get_chat(model, temperature, max_tokens)
         response = chat.invoke(
             [SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)]
         )
+        telemetry.record_llm_call(model, "answer_synthesis", (time.perf_counter() - started) * 1000, response)
         return response.content
     except Exception as exc:  # noqa: BLE001 - deliberately broad, see docstring
+        telemetry.record_llm_call(model, "answer_synthesis", (time.perf_counter() - started) * 1000, fallback=True)
         logger.warning("LLM completion failed, falling back: %s", exc)
         return None
 
@@ -68,9 +74,11 @@ def complete_json(system_prompt, user_prompt, model=None, temperature=0.0, max_t
     debug than a Pydantic-schema-bound tool call.
     """
     if not config.LLM_ENABLED:
+        telemetry.record_llm_call(config.GROQ_MODEL_SMALL, "entity_extraction", 0, fallback=True)
         return None
 
     model = model or config.GROQ_MODEL_SMALL
+    started = time.perf_counter()
     try:
         from langchain_groq import ChatGroq
 
@@ -93,6 +101,7 @@ def complete_json(system_prompt, user_prompt, model=None, temperature=0.0, max_t
         )
         raw = response.content
     except Exception as exc:  # noqa: BLE001
+        telemetry.record_llm_call(model, "entity_extraction", (time.perf_counter() - started) * 1000, fallback=True)
         logger.warning("LLM json completion failed, falling back: %s", exc)
         return None
 
@@ -101,8 +110,11 @@ def complete_json(system_prompt, user_prompt, model=None, temperature=0.0, max_t
         if cleaned.startswith("```"):
             cleaned = cleaned.strip("`")
             cleaned = cleaned[cleaned.find("{"):]
-        return json.loads(cleaned)
+        parsed = json.loads(cleaned)
+        telemetry.record_llm_call(model, "entity_extraction", (time.perf_counter() - started) * 1000, response)
+        return parsed
     except (json.JSONDecodeError, ValueError) as exc:
+        telemetry.record_llm_call(model, "entity_extraction", (time.perf_counter() - started) * 1000, response, fallback=True)
         logger.warning("LLM returned non-JSON content, falling back: %s", exc)
         return None
 

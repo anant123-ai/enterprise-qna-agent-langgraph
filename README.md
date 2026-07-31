@@ -36,11 +36,13 @@ See [docs/architecture.md](docs/architecture.md) for node-level details.
 ```bash
 pip install -r requirements.txt
 python data/generate_structured_data.py
-python -m src.orchestrator
 python -m pytest tests -q
 ```
 
-The application works without credentials using deterministic routing and offline document retrieval. To enable the Groq model, set `GROQ_API_KEY` in `.env`. To run tests without any LLM calls, set `DISABLE_LLM=true`.
+Open `notebook/demo_queries.ipynb` for the required pre-run, end-to-end
+demonstration.
+
+The normal application path uses Groq for semantic entity extraction and grounded answer synthesis; set `GROQ_API_KEY` in `.env`. `DISABLE_LLM=true` is only for deterministic local tests or graceful provider-outage fallback, not the intended submission demo mode.
 
 Optional settings in `.env`:
 
@@ -70,6 +72,12 @@ POST /query
 
 `session_id` becomes the LangGraph `thread_id`, preserving follow-up context across local process restarts.
 
+Each response also includes aggregate request `metrics`: end-to-end and LLM
+latency, provider-reported token usage, model-call detail, and fallback status.
+The same privacy-safe aggregate data is retained locally in
+`data/request_metrics.sqlite`. See [docs/cost_latency_analysis.md](docs/cost_latency_analysis.md)
+for the record format and analysis query.
+
 ## Project structure
 
 ```text
@@ -90,3 +98,24 @@ tests/                          offline regression tests
 ## Submission notes
 
 This is a prototype, not a production deployment. The supplied data is synthetic; local SQLite memory is not suitable for multi-replica production; and live web services require their own credentials. These trade-offs are documented in [docs/design_decisions.md](docs/design_decisions.md) and [docs/cost_latency_analysis.md](docs/cost_latency_analysis.md).
+
+## Future enhancements
+
+Groq is the selected inference provider for this prototype. Model names can be
+configured through `GROQ_MODEL_SMALL` and `GROQ_MODEL_LARGE`, but the current
+client is intentionally Groq-specific. A production evolution would introduce
+adapters for OpenAI-compatible and local inference endpoints (for example,
+OpenAI, Ollama, or vLLM), followed by native adapters for providers with
+different APIs such as Anthropic, Gemini, and Amazon Bedrock. These
+integrations would retain the same grounded LangGraph workflow and
+deterministic safeguards.
+
+The implementation would keep `src/graph.py` provider-independent and add a
+small provider interface beneath `src/llm_client.py`. Each adapter would return
+the same normalized result (`content`, model name, input/output token counts,
+and latency), allowing the existing telemetry and fallback behavior to remain
+consistent. An `LLM_PROVIDER` setting would select the adapter. A generic
+OpenAI-compatible adapter would cover OpenAI, Ollama, and vLLM; providers with
+different APIs would use dedicated adapters. Structured entity extraction
+would retain the current JSON validation and deterministic fallback across all
+providers.

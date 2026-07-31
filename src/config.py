@@ -9,6 +9,7 @@ except ImportError:
     pass  # python-dotenv is optional - env vars set another way still work
 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
+TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY", "").strip()
 
 # Groq-hosted models. A small/cheap model for narrow, structured tasks
 # (extraction, classification, validation) and a larger one for the one
@@ -25,6 +26,13 @@ GROQ_REQUEST_TIMEOUT_SECONDS = float(os.environ.get("GROQ_TIMEOUT_SECONDS", "15"
 MEMORY_DB_PATH = Path(os.environ.get(
     "MEMORY_DB_PATH",
     Path(__file__).resolve().parents[1] / "data" / "conversation_memory.sqlite",
+))
+
+# Local request-performance audit data. This contains aggregate timing and
+# token counts only; prompts, answers and credentials are never written.
+OBSERVABILITY_DB_PATH = Path(os.environ.get(
+    "OBSERVABILITY_DB_PATH",
+    Path(__file__).resolve().parents[1] / "data" / "request_metrics.sqlite",
 ))
 
 # The single source of truth for "should we attempt real LLM calls at all".

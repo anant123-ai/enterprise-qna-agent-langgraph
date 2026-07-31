@@ -18,7 +18,7 @@
 | Markdown tables and units | Built | Revenue, volume, and share formatting in the answer template |
 | Metadata discovery | Built | Products, regions, periods, and KPIs are available through a metadata intent |
 | Comparisons and multiple KPIs | Built | Product comparison and three supported KPIs |
-| Hierarchy-aware fallback | Partial | Unknown entities receive a safe explanation; full roll-ups are out of scope |
+| Hierarchy-aware fallback | Built | Product-level questions can fall back to category roll-ups; unavailable granularities are explained safely |
 | Long-session optimization | Partial | Context is preserved in memory; summarization/trimming is not yet implemented |
 | Transparent limitations | Built | README and design notes document unavailable sources and prototype boundaries |
 

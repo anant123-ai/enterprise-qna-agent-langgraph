@@ -8,4 +8,5 @@ __pycache__/
 data/chroma_db/
 data/chroma_probe/
 data/conversation_memory.sqlite*
+data/request_metrics.sqlite*
 data/chroma_db/
